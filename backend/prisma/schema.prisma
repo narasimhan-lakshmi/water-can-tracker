@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SECURITY
+}
+
+enum VendorStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model User {
+  id         String     @id @default(uuid())
+  name       String
+  email      String     @unique
+  password   String
+  role       Role
+  deliveries Delivery[]
+  createdAt  DateTime   @default(now())
+
+  @@map("users")
+}
+
+model Vendor {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  phone       String
+  pricePerCan Float
+  status      VendorStatus @default(ACTIVE)
+  deliveries  Delivery[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("vendors")
+}
+
+model Delivery {
+  id           String    @id @default(uuid())
+  vendorId     String
+  canCount     Int
+  deliveryDate DateTime
+  remarks      String?
+  totalCost    Float
+  createdBy    String
+  vendor       Vendor    @relation(fields: [vendorId], references: [id])
+  user         User      @relation(fields: [createdBy], references: [id])
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  @@index([vendorId])
+  @@index([createdBy])
+  @@index([deliveryDate])
+  @@map("deliveries")
+}
